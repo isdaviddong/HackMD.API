@@ -9,16 +9,23 @@ namespace HackMD.API.Tests
     [TestClass()]
     public class HackMDClientTests
     {
-        private string token = "7ZISJCJF5DFVM4NN44HN6KADTNSQCE3AHGUSEPM2CXR1TIVOU";
-        private string TempNoteId = "________NoteId________";
-        private string name = "________name________";
+        private string token = "👉_____________token____________";
+        private string TempNoteId = "👉________NoteId________";
+        private string name = "👉________name________";
         public HackMDClientTests()
         {
             var config = System.IO.File.ReadAllText("appsettings.json");
             dynamic para = Newtonsoft.Json.Linq.JObject.Parse(config);
-            token = para.token;
-            TempNoteId = para.tempNote;
-            name = para.name;
+            var appToken = (string)para.token;
+            var appTempNoteId = (string)para.tempNote;
+            var appName = (string)para.name;
+
+            if (appToken != null && !appToken.StartsWith("#") && !appToken.EndsWith("#"))
+                token = appToken;
+            if (appTempNoteId != null && !appTempNoteId.StartsWith("#") && !appTempNoteId.EndsWith("#"))
+                TempNoteId = appTempNoteId;
+            if (appName != null && !appName.StartsWith("#") && !appName.EndsWith("#"))
+                name = appName;
         }
 
         [TestMethod()]
@@ -88,6 +95,16 @@ namespace HackMD.API.Tests
                 );
             Assert.IsTrue(response);
             c.DeleteNote(ret.id);
+        }
+
+        [TestMethod()]
+        public void GetNoteSpecifitTest()
+        {
+            // 建立HackMDClient 物件
+            HackMDClient c = new HackMDClient(token); //須提供token
+            //取得文件
+            var note = c.GetNote(TempNoteId); //傳入文件id
+            Assert.IsTrue(note.content !=null);
         }
 
         [TestMethod()]

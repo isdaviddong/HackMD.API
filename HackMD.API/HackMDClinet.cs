@@ -19,7 +19,7 @@ namespace HackMD.API
             this.Token = token;
         }
 
-        private string endpoint = "https://api.hackmd.io/v1/";
+        private string endpoint = "https://api.hackmd.io/v1";
         #region "User API"
         public User GetUserInformation()
         {
