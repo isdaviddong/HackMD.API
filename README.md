@@ -1,83 +1,94 @@
-HackMD.API
-===
+# HackMD.API
+
 [![Build status](https://dev.azure.com/twDevOpsLabs/HackMD.API/_apis/build/status/HackMD.API-ASP.NET%20Core-CI)](https://dev.azure.com/twDevOpsLabs/HackMD.API/_build/latest?definitionId=103)
-[![package](https://img.shields.io/nuget/v/HackMD.API)](https://www.nuget.org/packages/HackMD.API)
+[![NuGet](https://img.shields.io/nuget/v/HackMD.API)](https://www.nuget.org/packages/HackMD.API)
 
+## English
 
-## HackMD C# SDK  
-> 支援版本: .net core 3.1+ 以上環境
-> 請先 
->    1. 申請  HackMd API token
->    2. 在專案中引用套件
+HackMD.API is a C# client library for the [HackMD API](https://hackmd.io/@hackmd-api). It supports .NET Core 3.1 and later.
 
-### 如何使用API:  
-請先申請 HackMd API token:   
-參考官方文件  https://hackmd.io/@hackmd-api/how-to-issue-an-api-token
+### Installation
 
-🔥dotnet core 引用套件(VS Code/CLI):
-```
-dotnet add package HackMD.API 
-```
-🔥Visual Studio 引用套件:
-<img src='https://i.imgur.com/jNVpKeU.png' />
-
-### === 功能範例 ===
-👉建立新文件
-```cs
-// 建立HackMDClient 物件
-HackMDClient c = new HackMDClient(token); //須提供token
-//建立新 Note
-var ret = c.CreateNote(
-    new Note()
-    {
-        title = "test document " + DateTime.UtcNow.AddHours(8), //標題
-        content = "> content", //內文
-        commentPermission = CommentPermissionPermission.disabled, //comment權限
-        readPermission = ReadWritePermission.owner, //讀取權限
-        writePermission = ReadWritePermission.owner //寫入權限
-    });
-//取得 NoteId
-tempNote = ret.id;
+```shell
+dotnet add package HackMD.API
 ```
 
-👉取得文件
-```cs
-// 建立HackMDClient 物件
-HackMDClient c = new HackMDClient(token); //須提供token
-//建立文件
-var ret = c.CreateNote(
-    new Note()
-    {
-        title = "", //標題
-        content = "123", //內文
-        commentPermission = CommentPermissionPermission.disabled, //comment權限
-        readPermission = ReadWritePermission.owner, //讀取權限
-        writePermission = ReadWritePermission.owner //寫入權限
-    });
-//取得文件id
-TempNoteId = ret.id;
-//取得文件
-var note = c.GetNote(TempNoteId); //傳入文件id
-//Assert.IsTrue(note.content == "123");
+### Authentication
+
+Create an API token in HackMD by following the [official instructions](https://hackmd.io/@hackmd-api/how-to-issue-an-api-token), then pass it to `HackMDClient`:
+
+```csharp
+using HackMD.API;
+
+var client = new HackMDClient("YOUR_HACKMD_API_TOKEN");
 ```
 
-👉更新文件
-```cs
-HackMDClient c = new HackMDClient(token);
-//更新文件
-var response = c.UpdateNote(
-    ret.id,  //文件id
-    $"{DateTime.UtcNow.AddHours(8).ToString()} updated", //文件內容
-    ReadWritePermission.owner,  //讀取權限
-    ReadWritePermission.owner,  //寫入權限
-    "" //permalink
-    );
+Keep your token secret. Avoid committing it to source control; use a secure configuration provider such as environment variables or a secret store.
+
+### Examples
+
+Create and retrieve a note:
+
+```csharp
+var created = client.CreateNote(new Note
+{
+    title = "My note",
+    content = "Hello, HackMD!",
+    commentPermission = CommentPermissionPermission.disabled,
+    readPermission = ReadWritePermission.owner,
+    writePermission = ReadWritePermission.owner
+});
+
+var note = client.GetNote(created.id);
+Console.WriteLine(note.content);
 ```
 
-👉刪除文件
-```cs
-// 建立HackMDClient 物件
-HackMDClient c = new HackMDClient(token); //須提供token
-//刪除文件
-var result = c.DeleteNote(tempNoteId  ); //文件id
+The client also provides `UpdateNote`, `DeleteNote`, and `GetUserInformation`. These API methods are synchronous.
+
+## 繁體中文
+
+HackMD.API 是用於呼叫 [HackMD API](https://hackmd.io/@hackmd-api) 的 C# 用戶端程式庫，支援 .NET Core 3.1 及更新版本。
+
+### 安裝
+
+```shell
+dotnet add package HackMD.API
 ```
+
+### 驗證
+
+請依照 [HackMD 官方說明](https://hackmd.io/@hackmd-api/how-to-issue-an-api-token)建立 API Token，並傳入 `HackMDClient`：
+
+```csharp
+using HackMD.API;
+
+var client = new HackMDClient("YOUR_HACKMD_API_TOKEN");
+```
+
+請妥善保管 Token，避免將其提交至原始碼版本控制；建議使用環境變數或秘密管理服務等安全設定方式。
+
+### 範例
+
+建立並取得文件：
+
+```csharp
+var created = client.CreateNote(new Note
+{
+    title = "我的文件",
+    content = "你好，HackMD！",
+    commentPermission = CommentPermissionPermission.disabled,
+    readPermission = ReadWritePermission.owner,
+    writePermission = ReadWritePermission.owner
+});
+
+var note = client.GetNote(created.id);
+Console.WriteLine(note.content);
+```
+
+用戶端也提供 `UpdateNote`、`DeleteNote` 與 `GetUserInformation` 方法；以上 API 方法皆為同步呼叫。
+
+## License / 授權
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
+本專案採用 MIT 授權，詳情請參閱 [LICENSE](LICENSE)。
